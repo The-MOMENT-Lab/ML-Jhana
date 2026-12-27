@@ -1,146 +1,109 @@
-Machine Learning-Based Classification of Jhana Advanced Concentrative Absorption Meditation (ACAM-J) using 7T fMRI
-===================================================================================================
+# Machine Learning-Based Classification of Jhana Advanced Concentrative Absorption Meditation (ACAM-J) using 7T fMRI
 
-Implementation for the preprint.   
+Implementation for the preprint:  
 **[Machine Learning-Based Classification of Jhana Advanced Concentrative Absorption Meditation (ACAM-J) using 7T fMRI][1]**  
-[Puneet Kumar](#), [Winson F. Z. Yang](#), [Alakhsimar Singh](#), [Xiaobai Li](#), and [Matthew D. Sacchet](#)
+Puneet Kumar, Winson F. Z. Yang, Alakhsimar Singh, Xiaobai Li, and Matthew D. Sacchet
 
-This repository contains the analysis pipeline used for ReHo-based classification of ACAM-J, residual analysis, and brain-plot generation.
+## Overview
 
-## Code Files
+This repository contains the analysis pipeline for classifying ACAM-J states from regional homogeneity (ReHo) features derived from 7T fMRI. It covers:
 
-### 1. `1_Step1_SMOTE_Up-sampling.ipynb`
+- SMOTE-based up-sampling
+- Binary classification and feature importance
+- Residual analysis (RA)
+- Cortical and subcortical brain plots
 
-**Input**
-- `../Data/1ReHo/reho_output.csv`
+## Workflow
 
-**Output**
-- `../Data/1ReHo/reho_output_upsampled.csv`
+Run the notebooks in this order:
 
-This notebook performs SMOTE-based up-sampling and saves the upsampled ReHo data for downstream analysis.
+| Step | Notebook | Purpose |
+|---|---|---|
+| 1 | `1_Step1_SMOTE_Up-sampling.ipynb` | Up-sample the ReHo data |
+| 2 | `2_Step2_Binary_Classification.ipynb` | Run binary classification and export feature importances |
+| 3 | `3_Step3_Results_Plots.ipynb` | Compare results before and after residual analysis |
+| 4 | `Plotting_Archive/src/4_ReHoDiffFilesGen.ipynb` | Generate ReHo-difference files |
+| 5 | `Plotting_Archive/src/5_plot_brain_PK.ipynb` | Draw brain plots |
 
----
+Step 3 needs results from both the standard run and the [residual analysis](#residual-analysis) run.
 
-### 2. `2_Step2_Binary_Classification.ipynb`
+## Notebook Details
 
-**Backup:** `2_Step2_Binary_...ipynb`  
-**Recommended version:** run **v4.3 Modularized**
+### 1. SMOTE up-sampling
 
-**Input**
+- **Input:** `../Data/1ReHo/reho_output.csv`
+- **Output:** `../Data/1ReHo/reho_output_upsampled.csv`
+
+### 2. Binary classification
+
+Run **v4.3 Modularized**, the recommended version.
+
+**Inputs**
+- `../Data/1ReHo/reho_output_upsampled.csv` (from Step 1)
 - `../Data/important ROI ranking v3_hypothesized-rois.csv`
 
 **Outputs**
-- `output_{timestamp}.txt`  
-  Duplicates everything printed to the console.
+- `output_{timestamp}.txt`: a copy of everything printed to the console.
+- `scores_{timestamp}/feature_importance_{ModelName}_{label1}_vs_{label2}.csv`: one file per top model for each pair. Move to `Results/` and rename as required.
+- `scores_{timestamp}/average_feature_importance_{label1}_vs_{label2}.csv`: averaged, normalized feature importances for each pair (FSA files). Move to `Plotting_Archive/stat/1FSA/` and rename to `X vs Y.csv` for Step 4.
 
-- `scores_{timestamp}/`
-  - `feature_importance_{ModelName}_{label1}_vs_{label2}.csv`  
-    One CSV per top model for each pair.  
-    **Move to `Results/` and rename as required.**
-  - `average_feature_importance_{label1}_vs_{label2}.csv`  
-    One CSV per pair with averaged (normalized) feature importances (FSA files).  
-    **Move to `Plotting_Archive/stat/` folder.**
+### 3. Results comparison
 
-This notebook runs the binary classification experiments and generates feature-importance outputs for downstream analysis and plotting.
+- **Inputs:** `results_before_RA.txt` and `results_after_RA.txt`
+- **Usage:** call `analyze_performance()` with the two input files.
+- **Output:** `Plot_results_after_RA_VS_results_before_RA.png`
 
----
-
-### 3. `3_Results_Plots.ipynb`
+### 4. ReHo-difference files
 
 **Inputs**
-- `results_after_RA.txt`
-- `results_before_RA.txt`
-
-**How to use**
-- Call `analyze_performance()` with the above two input files.
-
-**Output**
-- `Plot_results_after_RA_VS_results_before_RA.png`
-
-This notebook compares performance before and after residual analysis.
-
----
-
-### 4. `Plotting_Archive/src/4_ReHoDiffFilesGen.ipynb`
-
-**Inputs**
-- `"X vs Y.csv"` files from `../stat/1FSA`
+- `X vs Y.csv` files from `../stat/1FSA`
 - `reho_data_path = "../../../Data/1ReHo/reho_output_upsampled.csv"`
 - `roi_rankings_path = "../Data/important_ROI_ranking_v3_hypothesized-rois.csv"`
 
-**Outputs**
-- `"ReHo(Y)-ReHo(X).csv"` files in `../stat/2ReHoDiff`  
-  Files containing only the ROIs present in the corresponding `"X vs Y.csv"` files.
-- Intermediate output (not saved):  
-  `"ReHo(Y)-ReHo(X)_all.csv"`  
-  Files containing all ROIs.
+**Output**
+- `ReHo(Y)-ReHo(X).csv` files in `../stat/2ReHoDiff`, containing only the ROIs in the corresponding `X vs Y.csv` file.
 
-This notebook generates ReHo-difference files for plotting and interpretation.
+The full version with all ROIs, `ReHo(Y)-ReHo(X)_all.csv`, is an intermediate output and is not saved.
 
----
+### 5. Brain plots
 
-### 5. `Plotting_Archive/src/5_plot_brain_PK.ipynb`
+Place all FSA and ReHo-difference `.csv` files in `Plotting_Archive/stat`.
 
-Place all **FSA** and **ReHo Diff** `.csv` files in:
+**Cortex plots**
+1. Run the 2nd cell.
+2. Find the plots in `Plotting_Archive/fig`.
 
-- `Plotting_Archive/stat`
+This cell also draws subcortex plots, but those should not be used.
 
-#### To draw cortex plots
-- Run the **2nd cell**
-- Output will be saved in:
-  - `Plotting_Archive/fig`
-
-> Note: This also draws sub-cortex plots, but those should not be used.
-
-#### To draw sub-cortex plots
-- Run the **3rd cell**
-- Enter the corresponding subcortex/Tian map
-- Find x-coordinates for left and right hemisphere and set:
-  - `cut_coors = [x1, x2]`
-- Run the next cell and call:
-  - `plot_subcortex`
-
-The plot will be displayed and saved.
-
----
+**Subcortex plots**
+1. Run the 3rd cell.
+2. Enter the corresponding subcortex (Tian) map.
+3. Find the x-coordinates for the left and right hemispheres and set `cut_coors = [x1, x2]`.
+4. Run the next cell and call `plot_subcortex`. The plot is displayed and saved.
 
 ## Residual Analysis
 
-To run the same pipeline for residual analysis:
-
-- Use `reho_residuals.csv` instead of `reho_output.csv`
-- Save the results as:
-  - `results_after_RA.txt`
-
-This file is then used in:
-- `3_Results_Plots.ipynb`
-
----
-
-## Suggested Run Order
-
-1. `1_Step1_SMOTE_Up-sampling.ipynb`
-2. `2_Step2_Binary_Classification.ipynb`
-3. `3_Results_Plots.ipynb`
-4. `Plotting_Archive/src/4_ReHoDiffFilesGen.ipynb`
-5. `Plotting_Archive/src/5_plot_brain_PK.ipynb`
-
-For residual analysis, rerun the pipeline using `reho_residuals.csv` and compare outputs with the standard run.
-
----
+1. Save the results of the standard run as `results_before_RA.txt`.
+2. Rerun the pipeline with `reho_residuals.csv` instead of `reho_output.csv`.
+3. Save those results as `results_after_RA.txt`.
+4. Compare the two files in `3_Step3_Results_Plots.ipynb`.
 
 ## Notes
 
-- Several notebooks assume specific relative paths. Update them if your local folder structure differs.
-- Some output files are generated automatically but need to be moved manually to the appropriate folders for downstream plotting.
-- This README documents notebook usage and file flow. Dependency and environment details can be added separately if needed.
+- The notebooks use relative paths. Update them if your folder structure differs.
+- Some output files must be moved manually before plotting, as described above.
 
 ## Citation
 
 If you use this repository, please cite:
 
-**Machine Learning-Based Classification of Jhana Advanced Concentrative Absorption Meditation (ACAM-J) using 7T fMRI**
-
-## Links
+```bibtex
+@article{kumar2026acamj,
+  title   = {Machine Learning-Based Classification of Jhana Advanced Concentrative Absorption Meditation (ACAM-J) using 7T fMRI},
+  author  = {Kumar, Puneet and Yang, Winson F. Z. and Singh, Alakhsimar and Li, Xiaobai and Sacchet, Matthew D.},
+  journal = {arXiv preprint arXiv:2602.13008},
+  year    = {2026}
+}
+```
 
 [1]: https://arxiv.org/abs/2602.13008
