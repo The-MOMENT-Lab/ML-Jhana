@@ -1,0 +1,43 @@
+# Jupyter
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Python cache and environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+**/DS_Store
+
+# Backup and temporary project files
+**/_bk/
+**/0Bk/
+**/Bk/
+**/Bkup/
+**/Bkup_*/
+**/TEMP/
+**/temp/
+* copy*.ipynb
+*[Bb]ackup*.ipynb
+*Copy*.ipynb
+*Prev*.ipynb
+*prev*.ipynb
+
+# Generated notebook/classification outputs
+scores_*/
+output_*.txt
+results_before_RA.txt
+results_after_RA.txt
+
+# Large local archive and superseded root notebooks
+Plotting Archive/data
+Plotting Archive/fig
+Plotting Archive/src/G  My Drive 2Professional MRP Code Plotting_Archive
+Plotting Archive/atlas
+Plotting Archive/stat
